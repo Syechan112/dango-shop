@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "cattalog-webiste",
+  "default_branch": "main",
+  "active_branch": "main",
+  "active_feature": "project-setup",
+  "workflow_status": "initialized",
+  "last_checkpoint": null,
+  "last_commit": null,
+  "completed_features": [],
+  "pending_features": [],
+  "updated_at": "2026-11-24T13:44:02Z"
+}
