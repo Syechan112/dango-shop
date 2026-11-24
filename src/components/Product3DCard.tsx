@@ -18,7 +18,7 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
   const addItem = useCartStore((state) => state.addItem);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || window.matchMedia('(pointer: coarse)').matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -29,6 +29,11 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
     const rotY = ((x - centerX) / centerX) * 9;
     setRotateX(rotX);
     setRotateY(rotY);
+  };
+
+  const handleMouseEnter = () => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    setIsHovered(true);
   };
 
   const handleMouseLeave = () => {
@@ -44,7 +49,7 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
       <motion.div
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
+        onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         animate={{
           rotateX: isHovered ? rotateX : 0,
@@ -68,6 +73,7 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
             alt={product.name}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
+            decoding="async"
           />
 
           {/* Badges */}
