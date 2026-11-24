@@ -23,6 +23,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 *.tsbuildinfo
+vite.config.d.ts
+vite.config.js
 dist/
 build/
 coverage/
