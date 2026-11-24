@@ -53,7 +53,7 @@ export const SellerCategoriesPage: React.FC = () => {
           subtitle="Organize your store catalog into intuitive customer browsing tabs"
         />
 
-        <main className="p-6 space-y-6 max-w-7xl">
+        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
           <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-tactile-sm flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-app-primary">Category Management</h3>

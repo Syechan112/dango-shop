@@ -27,7 +27,7 @@ export const SellerReportsPage: React.FC = () => {
           subtitle="Verifiable transaction reporting and product velocity analytics"
         />
 
-        <main className="p-6 space-y-6 max-w-7xl">
+        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
           {/* Top 4 KPI Metrics (design-dango.md Section 10) */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-tactile-sm">

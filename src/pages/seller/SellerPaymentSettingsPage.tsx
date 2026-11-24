@@ -37,7 +37,7 @@ export const SellerPaymentSettingsPage: React.FC = () => {
           subtitle="Configure physical QRIS merchant details and payment expiration timeouts"
         />
 
-        <main className="p-6 space-y-6 max-w-4xl">
+        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
           <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-tactile-sm">
             <h3 className="text-sm font-bold text-app-primary mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
               <QrCode className="w-4 h-4 text-[#4A6B53]" />

@@ -75,7 +75,7 @@ export const SellerProductsPage: React.FC = () => {
           subtitle="Manage your fresh dango inventory, prices, and availability"
         />
 
-        <main className="p-6 space-y-6 max-w-7xl">
+        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
           {/* Action Bar */}
           <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-tactile-sm flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full sm:w-auto">

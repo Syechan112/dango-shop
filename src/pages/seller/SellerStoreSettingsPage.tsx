@@ -49,7 +49,7 @@ export const SellerStoreSettingsPage: React.FC = () => {
           subtitle="Configure store information, availability, and customer catalog QR code"
         />
 
-        <main className="p-6 space-y-6 max-w-5xl">
+        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Store Information Form (design-dango.md Section 11) */}
             <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200/80 p-6 shadow-tactile-sm">

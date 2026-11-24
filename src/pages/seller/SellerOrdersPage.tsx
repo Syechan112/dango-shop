@@ -6,6 +6,7 @@ import { CustomModal } from '../../components/CustomModal';
 import { api } from '../../lib/api';
 import { Order, OrderStatus } from '../../types';
 import { formatIDR } from '../../lib/utils';
+import confetti from 'canvas-confetti';
 import {
   Search,
   CheckCircle2,
@@ -53,6 +54,14 @@ export const SellerOrdersPage: React.FC = () => {
     setIsProcessing(true);
     try {
       const updated = await api.verifyPayment(selectedOrder.id, action);
+      if (action === 'confirm') {
+        confetti({
+          particleCount: 70,
+          spread: 60,
+          origin: { y: 0.6 },
+          colors: ['#4A6B53', '#F77F00', '#FCBF49', '#16A34A'],
+        });
+      }
       setSelectedOrder(updated);
       await fetchOrders();
     } finally {
@@ -112,7 +121,7 @@ export const SellerOrdersPage: React.FC = () => {
           subtitle="Process guest orders and verify physical QRIS payments"
         />
 
-        <main className="p-6 space-y-6 max-w-7xl">
+        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
           {/* Header Filters & Tabs (design-dango.md Section 7.2) */}
           <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-tactile-sm space-y-4">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
