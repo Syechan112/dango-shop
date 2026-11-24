@@ -42,6 +42,11 @@ export const api = {
       if (!error && data) return data;
     }
     const store = getStorage<Store>(STORAGE_KEYS.STORE, INITIAL_STORE);
+    // Ensure QRIS image points to the user's local physical QRIS
+    if (!store.qris_image_url || store.qris_image_url.includes('qrserver')) {
+      store.qris_image_url = INITIAL_STORE.qris_image_url;
+      setStorage(STORAGE_KEYS.STORE, store);
+    }
     return store.slug === slug || slug === 'maison-dango' || slug === 'store-dango-001' ? store : null;
   },
 
@@ -71,7 +76,11 @@ export const api = {
         .order('display_order', { ascending: true });
       if (!error && data) return data;
     }
-    const cats = getStorage<Category[]>(STORAGE_KEYS.CATEGORIES, INITIAL_CATEGORIES);
+    let cats = getStorage<Category[]>(STORAGE_KEYS.CATEGORIES, INITIAL_CATEGORIES);
+    if (!cats.some((c) => c.id === 'cat-dessert')) {
+      cats = INITIAL_CATEGORIES;
+      setStorage(STORAGE_KEYS.CATEGORIES, cats);
+    }
     return cats.sort((a, b) => a.display_order - b.display_order);
   },
 
@@ -109,7 +118,12 @@ export const api = {
       const { data, error } = await query;
       if (!error && data) return data;
     }
-    const prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    let prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    // If user's specific products are not yet in storage, initialize with INITIAL_PRODUCTS
+    if (!prods.some((p) => p.id === 'prod-matcha-mori')) {
+      prods = INITIAL_PRODUCTS;
+      setStorage(STORAGE_KEYS.PRODUCTS, prods);
+    }
     if (categoryId) {
       return prods.filter((p) => p.category_id === categoryId);
     }
@@ -117,7 +131,12 @@ export const api = {
   },
 
   async saveProduct(prod: Partial<Product>): Promise<Product> {
-    const prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    let prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    // If user's specific products are not yet in storage, initialize with INITIAL_PRODUCTS
+    if (!prods.some((p) => p.id === 'prod-matcha-mori')) {
+      prods = INITIAL_PRODUCTS;
+      setStorage(STORAGE_KEYS.PRODUCTS, prods);
+    }
     if (prod.id) {
       const idx = prods.findIndex((p) => p.id === prod.id);
       if (idx !== -1) {
@@ -195,7 +214,12 @@ export const api = {
     setStorage(STORAGE_KEYS.ORDERS, orders);
 
     // Deduct stock safely
-    const prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    let prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    // If user's specific products are not yet in storage, initialize with INITIAL_PRODUCTS
+    if (!prods.some((p) => p.id === 'prod-matcha-mori')) {
+      prods = INITIAL_PRODUCTS;
+      setStorage(STORAGE_KEYS.PRODUCTS, prods);
+    }
     params.items.forEach((it) => {
       const p = prods.find((prod) => prod.id === it.product.id);
       if (p) {

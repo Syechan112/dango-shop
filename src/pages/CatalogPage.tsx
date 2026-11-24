@@ -105,7 +105,7 @@ export const CatalogPage: React.FC = () => {
           {/* Hero Visual Card with Stage 3D Perspective */}
           <div className="relative w-full max-w-sm aspect-[4/3] rounded-2xl overflow-hidden shadow-stage-3d border border-gray-100 group">
             <img
-              src="https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=800&auto=format&fit=crop&q=80"
+              src="/images/products/matcha-mori.jpg"
               alt="Maison Dango Showcase"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
@@ -114,7 +114,7 @@ export const CatalogPage: React.FC = () => {
                 <span className="text-[11px] font-mono uppercase tracking-widest text-[#E9F1EC]">
                   Chef's Special Selection
                 </span>
-                <p className="text-sm font-semibold">Kyoto Charcoal Mitarashi Dango</p>
+                <p className="text-sm font-semibold">Artisan Matcha Mori Dango</p>
               </div>
             </div>
           </div>
