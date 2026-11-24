@@ -84,16 +84,6 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
               </span>
             )}
           </div>
-
-          {/* Quick View Floating Button on Desktop */}
-          <button
-            type="button"
-            onClick={() => onQuickView(product)}
-            className="absolute bottom-2.5 right-2.5 p-2 rounded-full bg-white/90 backdrop-blur-md text-app-primary opacity-0 group-hover:opacity-100 transition-opacity shadow-tactile-sm hover:bg-white"
-            title="Quick view"
-          >
-            <Eye className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Content details */}
@@ -119,21 +109,33 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
               </span>
             </div>
 
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              disabled={isOutOfStock}
-              onClick={() => addItem(product, 1)}
-              className={cn(
-                'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all shadow-tactile-sm',
-                isOutOfStock
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-[#171717] hover:bg-[#4A6B53] text-white active:scale-95'
-              )}
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add</span>
-            </motion.button>
+            <div className="flex items-center gap-2">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => onQuickView(product)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 bg-white text-app-primary hover:border-[#4A6B53] hover:text-[#4A6B53] text-xs font-semibold transition-all shadow-tactile-sm"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Details</span>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                disabled={isOutOfStock}
+                onClick={() => addItem(product, 1)}
+                className={cn(
+                  'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all shadow-tactile-sm',
+                  isOutOfStock
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    : 'bg-[#171717] hover:bg-[#4A6B53] text-white active:scale-95'
+                )}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </motion.button>
+            </div>
           </div>
         </div>
       </motion.div>
