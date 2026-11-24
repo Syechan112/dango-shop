@@ -22,6 +22,7 @@ vendor/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+*.tsbuildinfo
 dist/
 build/
 coverage/
