@@ -1,38 +1,48 @@
-import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Product } from '../types';
-import { formatIDR, cn } from '../lib/utils';
-import { Plus, Eye, Sparkles } from 'lucide-react';
-import { useCartStore } from '../store/useCartStore';
+import React, { useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Product } from "../types";
+import { formatIDR, cn } from "../lib/utils";
+import { Plus, Eye } from "lucide-react";
+import { useCartStore } from "../store/useCartStore";
 
 interface Product3DCardProps {
   product: Product;
   onQuickView: (product: Product) => void;
 }
 
-export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickView }) => {
+export const Product3DCard: React.FC<Product3DCardProps> = ({
+  product,
+  onQuickView,
+}) => {
   const cardRef = useRef<HTMLDivElement>(null);
+
   const [rotateX, setRotateX] = useState(0);
   const [rotateY, setRotateY] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+
   const addItem = useCartStore((state) => state.addItem);
 
+  const isOutOfStock = product.stock <= 0;
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current || window.matchMedia('(pointer: coarse)').matches) return;
+    if (!cardRef.current || window.matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
+
     const rect = cardRef.current.getBoundingClientRect();
+
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rotX = ((y - centerY) / centerY) * -9;
-    const rotY = ((x - centerX) / centerX) * 9;
-    setRotateX(rotX);
-    setRotateY(rotY);
+    setRotateX(((y - centerY) / centerY) * -3);
+    setRotateY(((x - centerX) / centerX) * 3);
   };
 
   const handleMouseEnter = () => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     setIsHovered(true);
   };
 
@@ -42,10 +52,13 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
     setRotateY(0);
   };
 
-  const isOutOfStock = product.stock <= 0;
+  const handleAddToCart = () => {
+    if (isOutOfStock) return;
+    addItem(product, 1);
+  };
 
   return (
-    <div className="stage-perspective w-full h-full">
+    <div className="stage-perspective h-full w-full">
       <motion.div
         ref={cardRef}
         onMouseMove={handleMouseMove}
@@ -54,93 +67,111 @@ export const Product3DCard: React.FC<Product3DCardProps> = ({ product, onQuickVi
         animate={{
           rotateX: isHovered ? rotateX : 0,
           rotateY: isHovered ? rotateY : 0,
-          scale: isHovered ? 1.02 : 1,
+          scale: isHovered ? 1.01 : 1,
         }}
         transition={{
-          type: 'spring',
-          stiffness: 300,
-          damping: 24,
+          type: "spring",
+          stiffness: 280,
+          damping: 25,
         }}
         className={cn(
-          'group relative flex flex-col justify-between bg-white rounded-2xl border border-gray-200/80 p-3.5 sm:p-4 transition-shadow h-full',
-          isHovered ? 'shadow-stage-3d border-[#4A6B53]/30' : 'shadow-tactile-sm'
+          "group flex h-full flex-col rounded-xl border bg-white p-3.5 sm:p-4",
+          "transition-shadow duration-200",
+          isHovered ?
+            "border-neutral-200 shadow-lg"
+          : "border-neutral-200/80 shadow-sm",
         )}
       >
-        {/* Top Image Stage with Floating Badges */}
-        <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-gray-50 flex items-center justify-center mb-3.5">
-          <img
-            src={product.image_url}
-            alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-            decoding="async"
-          />
-
-          {/* Badges */}
-          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10">
-            {product.badge && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#4A6B53] text-white shadow-tactile-sm">
-                <Sparkles className="w-3 h-3" />
-                {product.badge}
-              </span>
-            )}
-            {isOutOfStock && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-900/80 backdrop-blur-sm text-white">
-                Sold Out
-              </span>
-            )}
+        {/* Product Image */}
+        <button
+          type="button"
+          onClick={() => onQuickView(product)}
+          aria-label={`View ${product.name} details`}
+          className="relative mb-4 block w-full overflow-hidden rounded-lg bg-neutral-100 text-left"
+        >
+          <div className="aspect-[4/3] w-full">
+            <img
+              src={product.image_url}
+              alt={product.name}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
-        </div>
 
-        {/* Content details */}
-        <div className="flex-1 flex flex-col justify-between">
-          <div>
-            <h3
+          {/* Product Badges */}
+          {(product.badge || isOutOfStock) && (
+            <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+              {product.badge && (
+                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-neutral-800 shadow-sm">
+                  {product.badge}
+                </span>
+              )}
+
+              {isOutOfStock && (
+                <span className="rounded-full bg-neutral-900/85 px-2.5 py-1 text-[10px] font-medium text-white">
+                  Sold Out
+                </span>
+              )}
+            </div>
+          )}
+        </button>
+
+        {/* Product Information */}
+        <div className="flex flex-1 flex-col">
+          <div className="flex-1">
+            <button
+              type="button"
               onClick={() => onQuickView(product)}
-              className="text-sm sm:text-base font-semibold text-app-primary line-clamp-1 group-hover:text-[#4A6B53] transition-colors cursor-pointer"
+              className="block w-full text-left"
             >
-              {product.name}
-            </h3>
-            <p className="mt-1 text-xs text-app-secondary line-clamp-2 leading-relaxed">
-              {product.description}
-            </p>
+              <h3 className="line-clamp-1 text-sm font-semibold tracking-tight text-neutral-900 transition-colors group-hover:text-[#4A6B53] sm:text-base">
+                {product.name}
+              </h3>
+            </button>
+
+            {product.description && (
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-500">
+                {product.description}
+              </p>
+            )}
           </div>
 
-          {/* Price & Action */}
-          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-            <div>
-              <span className="text-xs text-app-muted block">Price</span>
-              <span className="text-sm sm:text-base font-semibold text-app-primary font-mono">
+          {/* Price and Actions */}
+          <div className="mt-4 border-t border-neutral-100 pt-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-sm font-semibold tabular-nums text-neutral-900 sm:text-base">
                 {formatIDR(product.price)}
               </span>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={() => onQuickView(product)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 bg-white text-app-primary hover:border-[#4A6B53] hover:text-[#4A6B53] text-xs font-semibold transition-all shadow-tactile-sm"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Details</span>
-              </motion.button>
+              <div className="flex shrink-0 items-center gap-2">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => onQuickView(product)}
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-neutral-200 px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:text-neutral-900"
+                >
+                  <Eye size={14} strokeWidth={1.8} />
+                  <span>Details</span>
+                </motion.button>
 
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                disabled={isOutOfStock}
-                onClick={() => addItem(product, 1)}
-                className={cn(
-                  'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all shadow-tactile-sm',
-                  isOutOfStock
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    : 'bg-[#171717] hover:bg-[#4A6B53] text-white active:scale-95'
-                )}
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add</span>
-              </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={isOutOfStock ? undefined : { scale: 0.96 }}
+                  disabled={isOutOfStock}
+                  onClick={handleAddToCart}
+                  aria-label={`Add ${product.name} to cart`}
+                  className={cn(
+                    "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                    isOutOfStock ?
+                      "cursor-not-allowed bg-neutral-100 text-neutral-400"
+                    : "bg-neutral-900 text-white hover:bg-[#4A6B53]",
+                  )}
+                >
+                  <Plus size={14} strokeWidth={2} />
+                  <span>Add</span>
+                </motion.button>
+              </div>
             </div>
           </div>
         </div>

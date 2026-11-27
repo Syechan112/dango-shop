@@ -24,3 +24,24 @@ export function generateTrackingToken(): string {
   const randomHex = Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 8);
   return `trk-${randomHex}`;
 }
+
+export const GUEST_TOKENS_STORAGE_KEY = 'dango_guest_order_tokens';
+
+export function getGuestOrderTokens(): string[] {
+  try {
+    const raw = localStorage.getItem(GUEST_TOKENS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveGuestOrderToken(token: string): void {
+  if (!token) return;
+  const tokens = getGuestOrderTokens();
+  if (!tokens.includes(token)) {
+    tokens.unshift(token);
+    localStorage.setItem(GUEST_TOKENS_STORAGE_KEY, JSON.stringify(tokens.slice(0, 20)));
+  }
+}
+

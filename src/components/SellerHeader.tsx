@@ -1,7 +1,7 @@
 import React from 'react';
-import { Bell, Store } from 'lucide-react';
-import { api } from '../lib/api';
+import { Menu, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useSellerUiStore } from '../store/useSellerUiStore';
 
 interface SellerHeaderProps {
   title: string;
@@ -9,7 +9,7 @@ interface SellerHeaderProps {
 }
 
 export const SellerHeader: React.FC<SellerHeaderProps> = ({ title, subtitle }) => {
-  const seller = api.getSellerSession();
+  const openSidebar = useSellerUiStore((state) => state.openSidebar);
   const currentDate = new Intl.DateTimeFormat('id-ID', {
     weekday: 'short',
     day: 'numeric',
@@ -18,18 +18,32 @@ export const SellerHeader: React.FC<SellerHeaderProps> = ({ title, subtitle }) =
   }).format(new Date());
 
   return (
-    <header className="h-16 bg-white border-b border-[#E5E5E5] px-6 flex items-center justify-between sticky top-0 z-30">
-      <div>
-        <h1 className="text-base font-semibold text-app-primary">{title}</h1>
-        {subtitle && <p className="text-xs text-app-secondary">{subtitle}</p>}
+    <header className="sticky top-3 z-30 mx-3 mt-3 h-14 rounded-xl border border-[#E5E5E5] bg-white/95 px-3 shadow-lg shadow-gray-200/40 backdrop-blur sm:mx-0 sm:mt-0 sm:h-16 sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b sm:px-6 sm:shadow-none lg:top-0 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={openSidebar}
+          aria-label="Open navigation menu"
+          className="lg:hidden p-2 -ml-1.5 rounded-lg text-app-secondary hover:text-app-primary hover:bg-gray-100 transition-colors shrink-0"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-base font-semibold text-app-primary truncate">{title}</h1>
+          {subtitle && (
+            <p className="text-[11px] sm:text-xs text-app-secondary truncate hidden sm:block">
+              {subtitle}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         <span className="text-xs text-app-muted hidden md:inline font-mono">
           {currentDate}
         </span>
 
-        {/* Public Store Quick Link */}
         <Link
           to="/"
           target="_blank"
@@ -39,30 +53,7 @@ export const SellerHeader: React.FC<SellerHeaderProps> = ({ title, subtitle }) =
           <span>View Store</span>
         </Link>
 
-        {/* Notifications */}
-        <button
-          type="button"
-          className="relative p-2 rounded-lg text-app-muted hover:text-app-primary hover:bg-gray-100 transition-colors"
-          title="Notifications"
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500" />
-        </button>
 
-        {/* Avatar Profile */}
-        <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
-          <div className="w-8 h-8 rounded-full bg-[#4A6B53] text-white flex items-center justify-center text-xs font-bold">
-            {seller?.full_name ? seller.full_name[0] : 'S'}
-          </div>
-          <div className="hidden sm:block text-left">
-            <span className="text-xs font-semibold text-app-primary block leading-none">
-              {seller?.full_name || 'Sean Pratama'}
-            </span>
-            <span className="text-[10px] text-app-muted block leading-none mt-1">
-              Store Owner
-            </span>
-          </div>
-        </div>
       </div>
     </header>
   );

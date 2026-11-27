@@ -1,44 +1,76 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { PageSkeleton } from './components/ui/PageSkeletons';
+import { RoleRoute } from './components/auth/RoleRoute';
+
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const PaymentInstructionsPage = lazy(() =>
+  import('./pages/PaymentInstructionsPage').then((m) => ({ default: m.PaymentInstructionsPage }))
+);
+const OrderTrackingPage = lazy(() =>
+  import('./pages/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage }))
+);
+const TrackOrdersPage = lazy(() =>
+  import('./pages/TrackOrdersPage').then((m) => ({ default: m.TrackOrdersPage }))
+);
+const ReceiptPage = lazy(() =>
+  import('./pages/ReceiptPage').then((m) => ({ default: m.ReceiptPage }))
+);
+const SellerLoginPage = lazy(() =>
+  import('./pages/seller/SellerLoginPage').then((m) => ({ default: m.SellerLoginPage }))
+);
+const SellerOverviewPage = lazy(() =>
+  import('./pages/seller/SellerOverviewPage').then((m) => ({ default: m.SellerOverviewPage }))
+);
+const SellerOrdersPage = lazy(() =>
+  import('./pages/seller/SellerOrdersPage').then((m) => ({ default: m.SellerOrdersPage }))
+);
+const SellerProductsPage = lazy(() =>
+  import('./pages/seller/SellerProductsPage').then((m) => ({ default: m.SellerProductsPage }))
+);
+const SellerCategoriesPage = lazy(() =>
+  import('./pages/seller/SellerCategoriesPage').then((m) => ({ default: m.SellerCategoriesPage }))
+);
+const SellerReportsPage = lazy(() =>
+  import('./pages/seller/SellerReportsPage').then((m) => ({ default: m.SellerReportsPage }))
+);
+const SellerStoreSettingsPage = lazy(() =>
+  import('./pages/seller/SellerStoreSettingsPage').then((m) => ({ default: m.SellerStoreSettingsPage }))
+);
+
 import { CatalogPage } from './pages/CatalogPage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { PaymentInstructionsPage } from './pages/PaymentInstructionsPage';
-import { OrderTrackingPage } from './pages/OrderTrackingPage';
-import { ReceiptPage } from './pages/ReceiptPage';
-import { SellerLoginPage } from './pages/seller/SellerLoginPage';
-import { SellerOverviewPage } from './pages/seller/SellerOverviewPage';
-import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
-import { SellerProductsPage } from './pages/seller/SellerProductsPage';
-import { SellerCategoriesPage } from './pages/seller/SellerCategoriesPage';
-import { SellerReportsPage } from './pages/seller/SellerReportsPage';
-import { SellerStoreSettingsPage } from './pages/seller/SellerStoreSettingsPage';
-import { SellerPaymentSettingsPage } from './pages/seller/SellerPaymentSettingsPage';
 
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Customer Public Catalog & Ordering */}
-        <Route path="/" element={<CatalogPage />} />
-        <Route path="/store/:storeSlug" element={<CatalogPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/order/payment/:token" element={<PaymentInstructionsPage />} />
-        <Route path="/order/track/:token" element={<OrderTrackingPage />} />
-        <Route path="/order/receipt/:token" element={<ReceiptPage />} />
+      <Suspense fallback={<PageSkeleton />}>
+        <Routes>
+          {/* Public catalog & ordering */}
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/store/:storeSlug" element={<CatalogPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/order/payment/:token" element={<PaymentInstructionsPage />} />
+          <Route path="/order/track/:token" element={<OrderTrackingPage />} />
+          <Route path="/order/receipt/:token" element={<ReceiptPage />} />
+          <Route path="/track" element={<TrackOrdersPage />} />
 
-        {/* Seller Dashboard & Auth */}
-        <Route path="/seller/login" element={<SellerLoginPage />} />
-        <Route path="/seller/dashboard" element={<SellerOverviewPage />} />
-        <Route path="/seller/orders" element={<SellerOrdersPage />} />
-        <Route path="/seller/products" element={<SellerProductsPage />} />
-        <Route path="/seller/categories" element={<SellerCategoriesPage />} />
-        <Route path="/seller/reports" element={<SellerReportsPage />} />
-        <Route path="/seller/settings/store" element={<SellerStoreSettingsPage />} />
-        <Route path="/seller/settings/payment" element={<SellerPaymentSettingsPage />} />
+          {/* Seller login */}
+          <Route path="/seller/login" element={<SellerLoginPage />} />
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          {/* Protected seller dashboard */}
+          <Route element={<RoleRoute />}>
+            <Route path="/seller/dashboard" element={<SellerOverviewPage />} />
+            <Route path="/seller/orders" element={<SellerOrdersPage />} />
+            <Route path="/seller/products" element={<SellerProductsPage />} />
+            <Route path="/seller/categories" element={<SellerCategoriesPage />} />
+            <Route path="/seller/reports" element={<SellerReportsPage />} />
+            <Route path="/seller/settings/store" element={<SellerStoreSettingsPage />} />
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

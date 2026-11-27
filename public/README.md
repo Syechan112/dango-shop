@@ -1,26 +1,39 @@
-# Folder Gambar Publik (Static Assets)
+# Folder Aset Publik & Dokumentasi Lingkungan
 
-Folder ini digunakan untuk menaruh aset gambar lokal Anda. Semua file di dalam folder `public/` dapat diakses langsung oleh browser tanpa perlu proses import di React.
+Direktori ini menyimpan aset statis (gambar, ikon) untuk aplikasi Maison Dango. Semua file di dalam folder `public/` dapat diakses langsung oleh browser menggunakan path absolut tanpa perlu proses import di React.
 
-## Struktur Direktori:
+## Struktur Direktori
+
 ```text
 public/
 └── images/
-    ├── products/   # Taruh foto menu dango, matcha, desserts, dll.
-    ├── qris/       # Taruh gambar barcode QRIS toko Anda
-    └── store/      # Taruh logo toko, banner toko, dll.
+    ├── products/   # Foto menu dango, matcha, artisan treats, dll.
+    ├── qris/       # Gambar kode QRIS fisik milik toko
+    └── store/      # Logo toko, banner, dan aset branding lainnya
 ```
 
-## Cara Penggunaan di Aplikasi:
-Cukup gunakan path absolut yang berawalan `/images/...`:
+## Cara Penggunaan Aset di Aplikasi
 
-Contoh:
-- Jika Anda menaruh file `public/images/products/mitarashi.jpg`
-  - Di form/input produk atau mock data, masukkan URL:  
-    `"/images/products/mitarashi.jpg"`
-- Jika Anda menaruh file `public/images/qris/qris-toko.png`
-  - Di pengaturan QRIS seller, masukkan URL:  
-    `"/images/qris/qris-toko.png"`
-- Jika Anda menaruh logo di `public/images/store/logo.png`
-  - Di pengaturan toko, masukkan URL:  
-    `"/images/store/logo.png"`
+Gunakan path absolut yang berawalan `/...` sesuai lokasi file di `public/`:
+
+| File Fisik                            | Path di Kode / Mock Data            |
+| ------------------------------------- | ----------------------------------- |
+| `public/images/products/mitarashi.jpg`   | `"/images/products/mitarashi.jpg"`   |
+| `public/images/qris/qris-toko.png`       | `"/images/qris/qris-toko.png"`       |
+| `public/images/store/logo.png`           | `"/images/store/logo.png"`           |
+
+Rekomendasi format:
+- Gunakan `.webp` atau `.jpg` yang sudah dikompresi untuk foto produk (target < 200 KB).
+- Gunakan `.png` transparan untuk logo dan aset QRIS.
+
+---
+
+## Konfigurasi Lingkungan (Environment)
+
+Aplikasi mendukung penyimpanan data via **Supabase** (PostgreSQL, Auth, Storage). Jika tidak dikonfigurasi, aplikasi otomatis fallback ke penyimpanan lokal (localStorage + mock data).
+
+### Deteksi Konfigurasi
+
+Logika pembacaan ada di `src/lib/supabase.ts`:
+- Jika `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` terisi & valid, client Supabase aktif.
+- Jika kosong, `isSupabaseConfigured` bernilai `false` dan seluruh operasi data memakai fallback lokal.

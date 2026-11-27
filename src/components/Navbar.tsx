@@ -1,77 +1,162 @@
-import React from 'react';
-import { Store } from '../types';
-import { ShoppingBag, Store as StoreIcon, ShieldCheck } from 'lucide-react';
-import { useCartStore } from '../store/useCartStore';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { Store } from "../types";
+import { ShoppingBag, ReceiptText } from "lucide-react";
+import { useCartStore } from "../store/useCartStore";
+import { formatIDR } from "../lib/utils";
+import { motion } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+
+const GUEST_TOKENS_KEY = "dango_guest_order_tokens";
+
+function getSavedTokens(): string[] {
+  try {
+    const raw = localStorage.getItem(GUEST_TOKENS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
 interface NavbarProps {
   store: Store;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ store }) => {
-  const totalCount = useCartStore((state) => state.getTotalCount());
-  const setCartOpen = useCartStore((state) => state.setCartOpen);
+  const navigate = useNavigate();
+  const [tokenCount, setTokenCount] = useState<number>(
+    () => getSavedTokens().length,
+  );
+
+  useEffect(() => {
+    const syncTokens = () => setTokenCount(getSavedTokens().length);
+    window.addEventListener("storage", syncTokens);
+    window.addEventListener("focus", syncTokens);
+    return () => {
+      window.removeEventListener("storage", syncTokens);
+      window.removeEventListener("focus", syncTokens);
+    };
+  }, []);
+
+  const handleTrackClick = () => {
+    const tokens = getSavedTokens();
+
+    if (tokens.length === 1) {
+      navigate(`/order/track/${tokens[0]}`);
+      return;
+    }
+
+    navigate("/track");
+  };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#E5E5E5]">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Brand / Store Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl overflow-hidden bg-gray-100 border border-gray-200/80 shadow-tactile-sm flex items-center justify-center text-xl shrink-0">
-            {store.logo_url ? (
-              <img src={store.logo_url} alt={store.name} className="w-full h-full object-cover" />
-            ) : (
-              '🍡'
-            )}
+    <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:pt-5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-neutral-200/80 bg-white/95 px-2.5 py-2 shadow-[0_4px_20px_rgba(0,0,0,0.06)] backdrop-blur-xl sm:px-3">
+        {/* Brand */}
+        <Link to="/" className="flex min-w-0 items-center gap-2.5 pl-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-100">
+            {store.logo_url ?
+              <img
+                src={store.logo_url}
+                alt={store.name}
+                className="h-full w-full object-cover"
+              />
+            : <span className="text-xl">🍡</span>}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm sm:text-base text-app-primary tracking-tight group-hover:text-[#4A6B53] transition-colors">
-                {store.name}
-              </span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Open
-              </span>
-            </div>
-            <span className="text-[11px] text-app-secondary hidden sm:block">
+
+          <div className="min-w-0">
+            <span className="block truncate text-sm font-semibold tracking-tight text-neutral-900 sm:text-base">
+              {store.name}
+            </span>
+
+            <span className="hidden text-[10px] text-neutral-500 sm:block">
               Fresh Artisanal Dango & Kyoto Matcha
             </span>
           </div>
         </Link>
 
-        {/* Right Nav Actions */}
-        <div className="flex items-center gap-2.5">
-          <Link
-            to="/seller/dashboard"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-app-secondary hover:text-app-primary rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            <StoreIcon className="w-3.5 h-3.5" />
-            <span>Seller Portal</span>
-          </Link>
+        {/* Track Order: Tombol Lingkaran Tunggal */}
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.94 }}
+          onClick={handleTrackClick}
+          aria-label="Track Order"
+          title="Track Order"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-[#4A6B53] cursor-pointer"
+        >
+          <ReceiptText size={17} strokeWidth={1.9} />
 
-          {/* Floating Cart Stepper Button */}
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setCartOpen(true)}
-            className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#171717] text-white hover:bg-[#4A6B53] transition-colors shadow-tactile-sm"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span className="text-xs font-medium hidden xs:inline">Cart</span>
-            {totalCount > 0 && (
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-[#F77F00] text-white font-mono"
-              >
-                {totalCount}
-              </motion.span>
-            )}
-          </motion.button>
-        </div>
+          {tokenCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#4A6B53] px-1 text-[9px] font-bold tabular-nums text-white leading-none">
+              {tokenCount}
+            </span>
+          )}
+        </motion.button>
       </div>
     </header>
+  );
+};
+
+// Floating Cart Button
+
+interface FloatingCartButtonProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
+  onClose,
+}) => {
+  const totalCount = useCartStore((state) => state.getTotalCount());
+  const subtotal = useCartStore((state) => state.getSubtotal());
+  const setCartOpen = useCartStore((state) => state.setCartOpen);
+
+  if (totalCount <= 0) return null;
+
+  const openCart = () => {
+    setCartOpen(true);
+    onClose?.();
+  };
+
+  return (
+    <motion.div
+      initial={{ y: 30, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: 30, opacity: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="fixed bottom-5 right-4 z-50 flex items-center gap-2 sm:bottom-7 sm:right-7"
+    >
+      {/* Cart Summary */}
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.97 }}
+        onClick={openCart}
+        className="flex h-12 items-center gap-3 rounded-full border border-neutral-200/70 bg-white/95 px-4 text-neutral-900 shadow-[0_4px_20px_rgba(0,0,0,0.10)] backdrop-blur-xl transition-colors hover:bg-white cursor-pointer"
+      >
+        <span className="text-xs font-medium">
+          {totalCount} {totalCount === 1 ? "item" : "items"}
+        </span>
+
+        <span className="h-4 w-px bg-neutral-200" />
+
+        <span className="text-xs font-semibold tabular-nums">
+          {formatIDR(subtotal)}
+        </span>
+      </motion.button>
+
+      {/* Cart Button */}
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.94 }}
+        onClick={openCart}
+        aria-label="Open shopping cart"
+        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-neutral-900 text-white shadow-[0_4px_20px_rgba(0,0,0,0.18)] transition-colors hover:bg-[#4A6B53] cursor-pointer"
+      >
+        <ShoppingBag size={20} strokeWidth={1.8} />
+
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#4A6B53] px-1 text-[9px] font-semibold text-white">
+          {totalCount}
+        </span>
+      </motion.button>
+    </motion.div>
   );
 };

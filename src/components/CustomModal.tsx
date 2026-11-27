@@ -10,6 +10,7 @@ interface CustomModalProps {
   children: React.ReactNode;
   className?: string;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  disableAnimation?: boolean;
 }
 
 export const CustomModal: React.FC<CustomModalProps> = ({
@@ -19,6 +20,7 @@ export const CustomModal: React.FC<CustomModalProps> = ({
   children,
   className,
   maxWidth = 'md',
+  disableAnimation = false,
 }) => {
   // Lock body scroll when open
   useEffect(() => {
@@ -39,6 +41,39 @@ export const CustomModal: React.FC<CustomModalProps> = ({
     xl: 'max-w-xl',
     '2xl': 'max-w-2xl',
   }[maxWidth];
+
+  if (disableAnimation) {
+    if (!isOpen) return null;
+    return (
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/40"
+        />
+        <div
+          className={cn(
+            'relative w-full bg-white rounded-t-2xl sm:rounded-2xl border border-gray-100 shadow-tactile-lg overflow-hidden max-h-[90vh] flex flex-col',
+            maxWidthClass,
+            className
+          )}
+        >
+          {title && (
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5]">
+              <div className="text-base font-semibold text-app-primary">{title}</div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg text-app-muted hover:text-app-primary hover:bg-gray-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+          <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <AnimatePresence>

@@ -1,3 +1,9 @@
+# Markdown Docs to Ignore (Except README.md & AGENTS.md)
+*.md
+!README.md
+!readme.md
+!AGENTS.md
+
 # Secrets & Environment Variables
 .env
 .env.*
@@ -9,12 +15,38 @@
 credentials.json
 service-account*.json
 
+# Database & Dump / Credentials Files
+*.db
+*.db.sql
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.bak
+dump.sql
+backup.sql
+
+# Testing & Coverage Artifacts
+playwright-report/
+blob-report/
+test-results/
+playwright/.cache/
+coverage/
+.nyc_output/
+
 # OS & Editor Artifacts
 .DS_Store
 Thumbs.db
+Desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+*.swp
+*.swo
+*~
+
+# Temporary & Working Files
+report.md
+TODOS.md.bak
 
 # Dependencies & Build Outputs
 node_modules/
@@ -27,5 +59,9 @@ vite.config.d.ts
 vite.config.js
 dist/
 build/
-coverage/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+

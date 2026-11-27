@@ -37,13 +37,13 @@ export const useCartStore = create<CartState>()(
               ...updatedItems[existingIndex],
               quantity: newQty,
             };
-            return { items: updatedItems, isCartOpen: true };
+            return { items: updatedItems, isCartOpen: false };
           }
 
           const safeQty = Math.min(product.stock, Math.max(1, quantity));
           return {
             items: [...state.items, { product, quantity: safeQty, variant_note: variantNote }],
-            isCartOpen: true,
+            isCartOpen: false,
           };
         });
       },

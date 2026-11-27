@@ -92,11 +92,53 @@ export interface CartItem {
   variant_note?: string;
 }
 
+export type UserRole = 'seller';
+
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  password?: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export const INITIAL_USERS: AppUser[] = [
+  {
+    id: 'user-seller-dangoenak',
+    name: 'Dango Enak',
+    email: 'dangoenak@gmail.com',
+    password: 'dangoenak123',
+    role: 'seller',
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: 'user-seller-1',
+    name: 'Sean Pratama',
+    email: 'sean.dango@maison.id',
+    password: 'password123',
+    role: 'seller',
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: 'user-seller-2',
+    name: 'Ari Pratama',
+    email: 'ari.dango@maison.id',
+    password: 'seller234',
+    role: 'seller',
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+];
+
 export interface SellerProfile {
   id: string;
   email: string;
   full_name: string;
-  role: 'seller';
+  role: UserRole;
 }
 
 export interface PaymentVerificationRecord {

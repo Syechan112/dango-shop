@@ -1,96 +1,73 @@
-import React from 'react';
-import { OrderStatus, PaymentStatus } from '../types';
-import { cn } from '../lib/utils';
-import { CheckCircle2, Clock, AlertCircle, XCircle, RotateCcw } from 'lucide-react';
+import React from "react";
 
 interface StatusBadgeProps {
-  status: OrderStatus | PaymentStatus;
-  type?: 'order' | 'payment';
-  className?: string;
-  size?: 'sm' | 'md';
+  status: string;
+  type?: "order" | "payment";
+  size?: "sm" | "md";
 }
+
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; dot: string; text: string }
+> = {
+  // Payment Status
+  paid: { label: "Paid", dot: "bg-emerald-500", text: "text-emerald-700" },
+  settled: { label: "Paid", dot: "bg-emerald-500", text: "text-emerald-700" },
+  unpaid: { label: "Unpaid", dot: "bg-amber-500", text: "text-amber-700" },
+  pending_payment: {
+    label: "Unpaid",
+    dot: "bg-amber-500",
+    text: "text-amber-700",
+  },
+  failed: { label: "Failed", dot: "bg-rose-500", text: "text-rose-700" },
+  refunded: { label: "Refunded", dot: "bg-gray-400", text: "text-gray-600" },
+
+  // Order Status
+  pending: { label: "Pending", dot: "bg-amber-500", text: "text-amber-700" },
+  processing: {
+    label: "Processing",
+    dot: "bg-blue-500",
+    text: "text-blue-700",
+  },
+  confirmed: { label: "Confirmed", dot: "bg-blue-500", text: "text-blue-700" },
+  shipped: { label: "Shipped", dot: "bg-indigo-500", text: "text-indigo-700" },
+  completed: {
+    label: "Completed",
+    dot: "bg-emerald-500",
+    text: "text-emerald-700",
+  },
+  delivered: {
+    label: "Delivered",
+    dot: "bg-emerald-500",
+    text: "text-emerald-700",
+  },
+  cancelled: { label: "Cancelled", dot: "bg-rose-500", text: "text-rose-700" },
+};
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({
   status,
-  type = 'order',
-  className,
-  size = 'md',
+  type = "order",
+  size = "md",
 }) => {
-  const getBadgeConfig = () => {
-    switch (status) {
-      case 'paid':
-      case 'verified':
-        return {
-          label: status === 'paid' ? 'Paid' : 'Verified',
-          icon: CheckCircle2,
-          classes: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-        };
-      case 'completed':
-        return {
-          label: 'Completed',
-          icon: CheckCircle2,
-          classes: 'bg-green-50 text-green-700 border-green-200/80',
-        };
-      case 'processing':
-        return {
-          label: 'Processing',
-          icon: Clock,
-          classes: 'bg-blue-50 text-blue-700 border-blue-200/80',
-        };
-      case 'waiting_verification':
-        return {
-          label: 'Waiting Verification',
-          icon: Clock,
-          classes: 'bg-amber-50 text-amber-700 border-amber-200/80',
-        };
-      case 'pending':
-      case 'pending_payment':
-        return {
-          label: 'Pending Payment',
-          icon: Clock,
-          classes: 'bg-orange-50 text-orange-700 border-orange-200/80',
-        };
-      case 'cancelled':
-      case 'rejected':
-        return {
-          label: status === 'cancelled' ? 'Cancelled' : 'Rejected',
-          icon: XCircle,
-          classes: 'bg-rose-50 text-rose-700 border-rose-200/80',
-        };
-      case 'expired':
-        return {
-          label: 'Expired',
-          icon: AlertCircle,
-          classes: 'bg-gray-100 text-gray-600 border-gray-200',
-        };
-      case 'refunded':
-        return {
-          label: 'Refunded',
-          icon: RotateCcw,
-          classes: 'bg-purple-50 text-purple-700 border-purple-200/80',
-        };
-      default:
-        return {
-          label: status,
-          icon: Clock,
-          classes: 'bg-gray-50 text-gray-700 border-gray-200',
-        };
-    }
+  const normalized = status?.toLowerCase().trim() || "";
+  const config = STATUS_CONFIG[normalized] || {
+    label: status || "Unknown",
+    dot: "bg-gray-400",
+    text: "text-gray-600",
   };
 
-  const { label, icon: Icon, classes } = getBadgeConfig();
+  const isOrder = type === "order";
 
   return (
     <span
-      className={cn(
-        'inline-flex items-center gap-1.5 font-medium border rounded-md tracking-tight',
-        size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs',
-        classes,
-        className
-      )}
+      className={`inline-flex items-center gap-1.5 font-medium capitalize shrink-0 ${
+        config.text
+      } ${size === "sm" ? "text-[11px]" : "text-xs"} ${
+        isOrder ? "bg-gray-100/80 px-2 py-0.5 rounded-full" : ""
+      }`}
     >
-      <Icon className={cn('shrink-0', size === 'sm' ? 'w-3 h-3' : 'w-3.5 h-3.5')} />
-      <span>{label}</span>
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${config.dot}`} />
+      <span>{config.label}</span>
     </span>
   );
 };

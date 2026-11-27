@@ -1,115 +1,122 @@
-import React from 'react';
-import { Product } from '../../types';
-import { CustomModal } from '../../components/CustomModal';
-import { formatIDR } from '../../lib/utils';
-import { Check, Plus, Minus } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React from "react";
+import { Product } from "../../types";
+import { CustomModal } from "../../components/CustomModal";
+import { formatIDR } from "../../lib/utils";
+import { Plus, Minus, ShoppingBag } from "lucide-react";
 
 interface QuickViewModalProps {
   quickViewProduct: Product | null;
-  selectedVariant: string;
-  setSelectedVariant: (variant: string) => void;
   quickViewQty: number;
   setQuickViewQty: (qty: number) => void;
   onClose: () => void;
-  onAddToCart: (product: Product, qty: number, variant?: string) => void;
+  onAddToCart: (product: Product, qty: number) => void;
 }
 
 export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   quickViewProduct,
-  selectedVariant,
-  setSelectedVariant,
   quickViewQty,
   setQuickViewQty,
   onClose,
   onAddToCart,
 }) => {
   const addToCart = () => {
-    if (!quickViewProduct) return;
-    onAddToCart(quickViewProduct, quickViewQty, selectedVariant || undefined);
+    if (!quickViewProduct || quickViewProduct.stock <= 0) return;
+
+    onAddToCart(quickViewProduct, quickViewQty);
     onClose();
   };
 
   return (
-    <CustomModal isOpen={Boolean(quickViewProduct)} onClose={onClose} title="Product Details" maxWidth="md">
+    <CustomModal
+      isOpen={Boolean(quickViewProduct)}
+      onClose={onClose}
+      title="Product Details"
+      maxWidth="md"
+      disableAnimation
+    >
       {quickViewProduct && (
-        <div className="space-y-4">
-          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-50 border border-gray-100">
+        <div className="space-y-5">
+          {/* Product Image */}
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-neutral-100">
             <img
               src={quickViewProduct.image_url}
               alt={quickViewProduct.name}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
               loading="lazy"
               decoding="async"
             />
           </div>
 
+          {/* Product Information */}
           <div>
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-app-primary">{quickViewProduct.name}</h3>
-              <span className="text-base font-mono font-bold text-[#4A6B53]">
+            <div className="flex items-start justify-between gap-4">
+              <h3 className="text-lg font-semibold leading-snug tracking-tight text-neutral-900">
+                {quickViewProduct.name}
+              </h3>
+
+              <span className="shrink-0 text-base font-semibold tabular-nums text-neutral-900">
                 {formatIDR(quickViewProduct.price)}
               </span>
             </div>
-            <p className="mt-2 text-xs text-app-secondary leading-relaxed">
-              {quickViewProduct.description}
-            </p>
+
+            {quickViewProduct.description && (
+              <p className="mt-2 text-sm leading-6 text-neutral-500">
+                {quickViewProduct.description}
+              </p>
+            )}
           </div>
 
-          {quickViewProduct.sweetness_level && quickViewProduct.sweetness_level.length > 0 && (
-            <div>
-              <label className="block text-xs font-semibold text-app-secondary uppercase tracking-wider mb-2">
-                Select Preference
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {quickViewProduct.sweetness_level.map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => setSelectedVariant(opt)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${
-                      selectedVariant === opt
-                        ? 'border-[#4A6B53] bg-[#4A6B53]/10 text-[#4A6B53]'
-                        : 'border-gray-200 text-app-secondary hover:border-gray-300'
-                    }`}
-                  >
-                    {selectedVariant === opt && <Check className="w-3.5 h-3.5 text-[#4A6B53]" />}
-                    <span>{opt}</span>
-                  </button>
-                ))}
+          {/* Quantity & Add to Cart */}
+          <div className="border-t border-neutral-100 pt-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 shrink-0 items-center rounded-full border border-neutral-200">
+                <button
+                  type="button"
+                  onClick={() => setQuickViewQty(Math.max(1, quickViewQty - 1))}
+                  disabled={quickViewQty <= 1}
+                  aria-label="Decrease quantity"
+                  className="flex h-full w-10 items-center justify-center rounded-full text-neutral-600 transition-colors hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Minus size={15} strokeWidth={1.8} />
+                </button>
+
+                <span className="w-6 text-center text-sm font-medium tabular-nums text-neutral-900">
+                  {quickViewQty}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuickViewQty(
+                      Math.min(quickViewProduct.stock, quickViewQty + 1),
+                    )
+                  }
+                  disabled={quickViewQty >= quickViewProduct.stock}
+                  aria-label="Increase quantity"
+                  className="flex h-full w-10 items-center justify-center rounded-full text-neutral-600 transition-colors hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Plus size={15} strokeWidth={1.8} />
+                </button>
               </div>
-            </div>
-          )}
 
-          <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-4">
-            <div className="flex items-center border border-gray-200 rounded-lg p-0.5 bg-gray-50">
               <button
                 type="button"
-                onClick={() => setQuickViewQty(Math.max(1, quickViewQty - 1))}
-                className="p-2 rounded text-app-secondary hover:text-app-primary hover:bg-white transition-colors"
+                onClick={addToCart}
+                disabled={quickViewProduct.stock <= 0}
+                className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:bg-neutral-300"
               >
-                <Minus className="w-3.5 h-3.5" />
-              </button>
-              <span className="w-8 text-center text-sm font-mono font-semibold text-app-primary">
-                {quickViewQty}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuickViewQty(Math.min(quickViewProduct.stock, quickViewQty + 1))}
-                className="p-2 rounded text-app-secondary hover:text-app-primary hover:bg-white transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
+                <ShoppingBag size={16} strokeWidth={1.8} />
+
+                <span className="truncate">
+                  {quickViewProduct.stock <= 0 ?
+                    "Out of stock"
+                  : `Add to cart · ${formatIDR(
+                      quickViewProduct.price * quickViewQty,
+                    )}`
+                  }
+                </span>
               </button>
             </div>
-
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.98 }}
-              onClick={addToCart}
-              className="flex-1 py-2.5 rounded-xl bg-[#171717] hover:bg-[#4A6B53] text-white font-semibold text-xs sm:text-sm transition-colors shadow-tactile-sm"
-            >
-              Add {quickViewQty} to Order • {formatIDR(quickViewProduct.price * quickViewQty)}
-            </motion.button>
           </div>
         </div>
       )}

@@ -31,14 +31,14 @@ export const SellerPaymentSettingsPage: React.FC = () => {
     <div className="min-h-screen bg-[#F3F4F6] flex">
       <SellerSidebar />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-clip">
         <SellerHeader
           title="Payment & QRIS Settings"
           subtitle="Configure physical QRIS merchant details and payment expiration timeouts"
         />
 
-        <main className="p-6 lg:p-8 space-y-6 w-full flex-1">
-          <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-tactile-sm">
+        <main className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full flex-1">
+          <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-6 shadow-tactile-sm">
             <h3 className="text-sm font-bold text-app-primary mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
               <QrCode className="w-4 h-4 text-[#4A6B53]" />
               <span>Physical QRIS Configuration</span>
