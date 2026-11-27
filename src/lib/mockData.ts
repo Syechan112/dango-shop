@@ -1,11 +1,11 @@
 import { Store, Category, Product, Order, SellerProfile } from '../types';
 
 export const INITIAL_STORE: Store = {
-  id: 'store-dango-001',
+  id: '11111111-1111-1111-1111-111111111111',
   name: 'Maison Dango & Matcha',
   slug: 'maison-dango',
   description: 'Authentic Kyoto-style hand-pounded dango and artisanal treats, crafted fresh daily in small batches.',
-  logo_url: '/images/products/matcha-mori.webp',
+  logo_url: '/logo.jpeg',
   address: 'Jl. Senopati Raya No. 42, Kebayoran Baru, Jakarta Selatan',
   phone: '+62 812-3456-7890',
   qris_image_url: '/images/qris/qris.jpeg',
@@ -18,7 +18,7 @@ export const INITIAL_STORE: Store = {
 export const INITIAL_CATEGORIES: Category[] = [
   {
     id: 'cat-dango',
-    store_id: 'store-dango-001',
+    store_id: '11111111-1111-1111-1111-111111111111',
     name: 'Signature Dango',
     slug: 'signature-dango',
     description: 'Artisan hand-crafted chewy dango with specialty glazes',
@@ -28,7 +28,7 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'cat-dessert',
-    store_id: 'store-dango-001',
+    store_id: '11111111-1111-1111-1111-111111111111',
     name: 'Artisan Treats',
     slug: 'artisan-treats',
     description: 'Delicate Japanese-fusion desserts and cakes',
@@ -40,8 +40,8 @@ export const INITIAL_CATEGORIES: Category[] = [
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
-    id: 'prod-matcha-mori',
-    store_id: 'store-dango-001',
+    id: '33333333-3333-3333-3333-333333333331',
+    store_id: '11111111-1111-1111-1111-111111111111',
     category_id: 'cat-dango',
     name: 'Matcha Mori',
     slug: 'matcha-mori',
@@ -56,8 +56,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     updated_at: new Date().toISOString(),
   },
   {
-    id: 'prod-choco-maru',
-    store_id: 'store-dango-001',
+    id: '33333333-3333-3333-3333-333333333332',
+    store_id: '11111111-1111-1111-1111-111111111111',
     category_id: 'cat-dango',
     name: 'Choco Maru',
     slug: 'choco-maru',
@@ -72,8 +72,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     updated_at: new Date().toISOString(),
   },
   {
-    id: 'prod-fuwa-chiizu',
-    store_id: 'store-dango-001',
+    id: '33333333-3333-3333-3333-333333333333',
+    store_id: '11111111-1111-1111-1111-111111111111',
     category_id: 'cat-dessert',
     name: 'Fuwa Chiizu',
     slug: 'fuwa-chiizu',
@@ -89,110 +89,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
 ];
 
-export const INITIAL_ORDERS: Order[] = [
-  {
-    id: 'ord-uuid-001',
-    store_id: 'store-dango-001',
-    order_number: 'ORD-20261124-001',
-    tracking_token: 'trk-sec-9a4f2b1c8e',
-    customer_name: 'Sean Pratama',
-    customer_phone: '081299887766',
-    order_notes: 'Tolong glaze matcha nya dibanyakin ya kak',
-    total_amount: 89000,
-    payment_status: 'verified',
-    order_status: 'paid',
-    expires_at: new Date(Date.now() + 15 * 60000).toISOString(),
-    created_at: new Date(Date.now() - 45 * 60000).toISOString(),
-    updated_at: new Date(Date.now() - 35 * 60000).toISOString(),
-    items: [
-      {
-        id: 'item-001',
-        order_id: 'ord-uuid-001',
-        product_id: 'prod-matcha-mori',
-        product_name: 'Matcha Mori',
-        unit_price: 45000,
-        quantity: 1,
-        subtotal: 45000,
-        variant_note: 'Extra Glaze',
-        image_url: '/images/products/matcha-mori.webp',
-      },
-      {
-        id: 'item-002',
-        order_id: 'ord-uuid-001',
-        product_id: 'prod-choco-maru',
-        product_name: 'Choco Maru',
-        unit_price: 44000,
-        quantity: 1,
-        subtotal: 44000,
-        variant_note: 'Standard Rich Cocoa',
-        image_url: '/images/products/choco-maru.webp',
-      },
-    ],
-  },
-  {
-    id: 'ord-uuid-002',
-    store_id: 'store-dango-001',
-    order_number: 'ORD-20261124-002',
-    tracking_token: 'trk-sec-3c7d1e0f4a',
-    customer_name: 'Alexandria Tan',
-    customer_phone: '081344556677',
-    order_notes: 'Pembayaran QRIS sudah di transfer',
-    total_amount: 48000,
-    payment_status: 'pending',
-    order_status: 'waiting_verification',
-    expires_at: new Date(Date.now() + 10 * 60000).toISOString(),
-    created_at: new Date(Date.now() - 10 * 60000).toISOString(),
-    updated_at: new Date(Date.now() - 5 * 60000).toISOString(),
-    items: [
-      {
-        id: 'item-003',
-        order_id: 'ord-uuid-002',
-        product_id: 'prod-fuwa-chiizu',
-        product_name: 'Fuwa Chiizu',
-        unit_price: 48000,
-        quantity: 1,
-        subtotal: 48000,
-        image_url: '/images/products/fuwa-chiizu.webp',
-      },
-    ],
-  },
-  {
-    id: 'ord-uuid-003',
-    store_id: 'store-dango-001',
-    order_number: 'ORD-20261124-003',
-    tracking_token: 'trk-sec-8b5a2e9d7c',
-    customer_name: 'Mia Kusuma',
-    customer_phone: '087811223344',
-    total_amount: 92000,
-    payment_status: 'verified',
-    order_status: 'completed',
-    expires_at: new Date(Date.now() - 2 * 3600000).toISOString(),
-    created_at: new Date(Date.now() - 3 * 3600000).toISOString(),
-    updated_at: new Date(Date.now() - 2 * 3600000).toISOString(),
-    items: [
-      {
-        id: 'item-004',
-        order_id: 'ord-uuid-003',
-        product_id: 'prod-choco-maru',
-        product_name: 'Choco Maru',
-        unit_price: 44000,
-        quantity: 1,
-        subtotal: 44000,
-        image_url: '/images/products/choco-maru.webp',
-      },
-      {
-        id: 'item-005',
-        order_id: 'ord-uuid-003',
-        product_id: 'prod-fuwa-chiizu',
-        product_name: 'Fuwa Chiizu',
-        unit_price: 48000,
-        quantity: 1,
-        subtotal: 48000,
-        image_url: '/images/products/fuwa-chiizu.webp',
-      },
-    ],
-  },
-];
+export const INITIAL_ORDERS: Order[] = [];
 
 export const MOCK_SELLER: SellerProfile = {
   id: 'seller-sean-001',

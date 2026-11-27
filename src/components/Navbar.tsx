@@ -2,19 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Store } from "../types";
 import { ShoppingBag, ReceiptText } from "lucide-react";
 import { useCartStore } from "../store/useCartStore";
-import { formatIDR } from "../lib/utils";
+import { GUEST_TOKENS_STORAGE_KEY, getGuestOrderTokens, formatIDR } from "../lib/utils";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 
-const GUEST_TOKENS_KEY = "dango_guest_order_tokens";
-
 function getSavedTokens(): string[] {
-  try {
-    const raw = localStorage.getItem(GUEST_TOKENS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return getGuestOrderTokens();
 }
 
 interface NavbarProps {

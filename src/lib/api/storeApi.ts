@@ -10,10 +10,23 @@ export async function getStoreBySlug(slug: string): Promise<Store | null> {
       .eq('slug', slug)
       .eq('is_active', true)
       .single();
-    if (!error && data) return data;
+    if (!error && data) {
+      const store = { ...data };
+      if (!store.logo_url) {
+        store.logo_url = '/logo.jpeg';
+      }
+      // Ensure physical QRIS points to the local asset
+      if (!store.qris_image_url || store.qris_image_url.includes('qrserver')) {
+        store.qris_image_url = initialStore.qris_image_url;
+        await supabase
+          .from('stores')
+          .update({ qris_image_url: store.qris_image_url })
+          .eq('id', store.id);
+      }
+      return store;
+    }
   }
   const store = getStorage<Store>(STORAGE_KEYS.STORE, initialStore);
-  store.logo_url = store.logo_url.replace(/\.(jpg|jpeg)$/i, '.webp');
   // Ensure QRIS image points to the user's local physical QRIS
   if (!store.qris_image_url || store.qris_image_url.includes('qrserver')) {
     store.qris_image_url = initialStore.qris_image_url;

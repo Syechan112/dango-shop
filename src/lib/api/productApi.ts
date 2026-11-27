@@ -11,7 +11,7 @@ export async function getProducts(storeId: string, categoryId?: string): Promise
   }
   let prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, initialProducts);
   // If user's specific products are not yet in storage, initialize with INITIAL_PRODUCTS
-  if (!prods.some((p) => p.id === 'prod-matcha-mori')) {
+  if (!prods.some((p) => p.slug === 'matcha-mori')) {
     prods = initialProducts;
     setStorage(STORAGE_KEYS.PRODUCTS, prods);
   }
@@ -27,9 +27,48 @@ export async function getProducts(storeId: string, categoryId?: string): Promise
 }
 
 export async function saveProduct(prod: Partial<Product>): Promise<Product> {
+  const { supabase, isSupabaseConfigured } = await import('../supabase');
+  if (isSupabaseConfigured && supabase) {
+    if (prod.id && !prod.id.startsWith('prod-')) {
+      const { data, error } = await supabase
+        .from('products')
+        .update({
+          name: prod.name,
+          slug: (prod.name || '').toLowerCase().replace(/\s+/g, '-'),
+          description: prod.description,
+          price: prod.price,
+          stock: prod.stock,
+          image_url: prod.image_url,
+          is_active: prod.is_active,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', prod.id)
+        .select('*')
+        .single();
+      if (!error && data) return data;
+    } else {
+      const { data, error } = await supabase
+        .from('products')
+        .insert({
+          store_id: prod.store_id || initialStore.id,
+          category_id: prod.category_id || initialCategories[0].id,
+          name: prod.name || 'New Dango Item',
+          slug: (prod.name || 'new-item').toLowerCase().replace(/\s+/g, '-'),
+          description: prod.description || '',
+          price: prod.price || 35000,
+          stock: prod.stock ?? 20,
+          image_url: prod.image_url || '/images/products/matcha-mori.webp',
+          is_active: prod.is_active ?? true,
+        })
+        .select('*')
+        .single();
+      if (!error && data) return data;
+    }
+  }
+
   let prods = getStorage<Product[]>(STORAGE_KEYS.PRODUCTS, initialProducts);
   // If user's specific products are not yet in storage, initialize with INITIAL_PRODUCTS
-  if (!prods.some((p) => p.id === 'prod-matcha-mori')) {
+  if (!prods.some((p) => p.slug === 'matcha-mori')) {
     prods = initialProducts;
     setStorage(STORAGE_KEYS.PRODUCTS, prods);
   }
@@ -50,7 +89,7 @@ export async function saveProduct(prod: Partial<Product>): Promise<Product> {
     description: prod.description || '',
     price: prod.price || 35000,
     stock: prod.stock ?? 20,
-    image_url: prod.image_url || 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=600&auto=format&fit=crop&q=80',
+    image_url: prod.image_url || '/images/products/matcha-mori.webp',
     is_active: prod.is_active ?? true,
     badge: prod.badge,
     created_at: new Date().toISOString(),

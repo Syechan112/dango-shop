@@ -3,19 +3,15 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronRight, ReceiptText } from "lucide-react";
 import { Order } from "../types";
 import { api } from "../lib/api";
+import { GUEST_TOKENS_STORAGE_KEY, getGuestOrderTokens } from "../lib/utils";
 import { formatIDR } from "../lib/utils";
 import { StatusBadge } from "../components/StatusBadge";
 import { Skeleton } from "../components/ui/Skeleton";
 
-const GUEST_TOKENS_KEY = "dango_guest_order_tokens";
+const GUEST_TOKENS_KEY = GUEST_TOKENS_STORAGE_KEY;
 
 function getSavedTokens(): string[] {
-  try {
-    const raw = localStorage.getItem(GUEST_TOKENS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return getGuestOrderTokens();
 }
 
 export const TrackOrdersPage: React.FC = () => {

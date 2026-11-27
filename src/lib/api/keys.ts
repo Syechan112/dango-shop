@@ -9,6 +9,15 @@ export const STORAGE_KEYS = {
   SELLER_SESSION: 'dango_seller_session',
 };
 
+// One-time migration: clear any legacy pre-database orders so stats start fresh.
+const ORDERS_RESET_FLAG = 'dango_orders_reset_v3';
+try {
+  if (!localStorage.getItem(ORDERS_RESET_FLAG)) {
+    localStorage.removeItem(STORAGE_KEYS.ORDERS);
+    localStorage.setItem(ORDERS_RESET_FLAG, 'true');
+  }
+} catch {}
+
 // Helper for local mock storage
 export function getStorage<T>(key: string, defaultValue: T): T {
   try {

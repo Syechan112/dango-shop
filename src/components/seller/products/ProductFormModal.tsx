@@ -12,6 +12,14 @@ interface ProductFormModalProps {
   onSubmit: (e: React.FormEvent) => void;
 }
 
+// Static image assets bundled with the app (public/images/products/*).
+// Only these local files are used - no external URLs.
+const STATIC_PRODUCT_IMAGES = [
+  { path: '/images/products/matcha-mori.webp', label: 'Matcha Mori' },
+  { path: '/images/products/choco-maru.webp', label: 'Choco Maru' },
+  { path: '/images/products/fuwa-chiizu.webp', label: 'Fuwa Chiizu' },
+];
+
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   isOpen,
   onClose,
@@ -99,16 +107,37 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-app-secondary font-semibold uppercase tracking-wider mb-1">
-            Image URL
+          <label className="block text-app-secondary font-semibold uppercase tracking-wider mb-2">
+            Pilih Foto Produk (Aset Statis Lokal)
           </label>
-          <input
-            type="url"
-            value={product.image_url || ''}
-            onChange={(e) => onChange({ ...product, image_url: e.target.value })}
-            placeholder="https://..."
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 text-app-primary font-medium focus:outline-none focus:border-[#4A6B53]"
-          />
+          <div className="grid grid-cols-3 gap-2.5">
+            {STATIC_PRODUCT_IMAGES.map((img) => {
+              const isSelected = (product.image_url || STATIC_PRODUCT_IMAGES[0].path) === img.path;
+              return (
+                <button
+                  key={img.path}
+                  type="button"
+                  onClick={() => onChange({ ...product, image_url: img.path })}
+                  className={`p-1.5 rounded-xl border text-left transition-all flex flex-col items-center gap-1.5 ${
+                    isSelected
+                      ? 'border-[#4A6B53] bg-emerald-50/50 ring-2 ring-[#4A6B53]/20'
+                      : 'border-gray-200 hover:border-gray-300 bg-white'
+                  }`}
+                >
+                  <img
+                    src={img.path}
+                    alt={img.label}
+                    className="w-full h-16 object-cover rounded-lg bg-gray-100"
+                  />
+                  <span className={`text-[10px] font-semibold truncate max-w-full ${
+                    isSelected ? 'text-[#4A6B53]' : 'text-app-muted'
+                  }`}>
+                    {img.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div>

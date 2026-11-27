@@ -25,7 +25,8 @@ export function generateTrackingToken(): string {
   return `trk-${randomHex}`;
 }
 
-export const GUEST_TOKENS_STORAGE_KEY = 'dango_guest_order_tokens';
+// Versioned key prevents old pre-database tracking tokens from appearing.
+export const GUEST_TOKENS_STORAGE_KEY = 'dango_guest_order_tokens_v2';
 
 export function getGuestOrderTokens(): string[] {
   try {
