@@ -45,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({ store }) => {
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:pt-5">
       <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-neutral-200/80 bg-white/95 px-2.5 py-2 shadow-[0_4px_20px_rgba(0,0,0,0.06)] backdrop-blur-xl sm:px-3">
         {/* Brand */}
-        <Link to="/" className="flex min-w-0 items-center gap-2.5 pl-0.5">
+        <Link to="/dangumi" className="flex min-w-0 items-center gap-2.5 pl-0.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-100">
             <img
               src={store.logo_url}
