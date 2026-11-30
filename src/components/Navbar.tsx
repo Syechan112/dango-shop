@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Store } from "../types";
-import { ShoppingBag, ReceiptText, Sparkles } from "lucide-react";
+import { ShoppingBag, ReceiptText } from "lucide-react";
 import { useCartStore } from "../store/useCartStore";
 import { GUEST_TOKENS_STORAGE_KEY, getGuestOrderTokens, formatIDR } from "../lib/utils";
 import { motion } from "framer-motion";
@@ -78,18 +78,6 @@ export const Navbar: React.FC<NavbarProps> = ({ store }) => {
               {tokenCount}
             </span>
           )}
-        </motion.button>
-
-        {/* Dangumi Toggle Button */}
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.94 }}
-          onClick={() => navigate('/dangumi')}
-          aria-label="Buka Landing Page Dangumi"
-          title="Buka Landing Page Dangumi"
-          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 hover:bg-neutral-200 text-choco transition-colors cursor-pointer"
-        >
-          <Sparkles size={16} />
         </motion.button>
       </div>
     </header>
