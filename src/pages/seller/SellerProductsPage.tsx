@@ -7,6 +7,7 @@ import { Product, Category } from '../../types';
 import { Plus, Search } from 'lucide-react';
 import { SellerProductsTable } from '../../components/seller/products/SellerProductsTable';
 import { ProductFormModal } from '../../components/seller/products/ProductFormModal';
+import { initialStore } from '../../lib/api/keys';
 
 export const SellerProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -18,8 +19,8 @@ export const SellerProductsPage: React.FC = () => {
 
   const loadData = async () => {
     const [prods, cats] = await Promise.all([
-      api.getProducts('store-dango-001'),
-      api.getCategories('store-dango-001'),
+      api.getProducts(initialStore.id),
+      api.getCategories(initialStore.id),
     ]);
     setProducts(prods);
     setCategories(cats);

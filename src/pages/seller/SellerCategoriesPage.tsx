@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { Category } from '../../types';
 import { Plus, Edit2, Layers, CheckCircle } from 'lucide-react';
 import { CategoryFormModal } from '../../components/seller/categories/CategoryFormModal';
+import { initialStore } from '../../lib/api/keys';
 
 export const SellerCategoriesPage: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -12,7 +13,7 @@ export const SellerCategoriesPage: React.FC = () => {
   const [editingCategory, setEditingCategory] = useState<Partial<Category> | null>(null);
 
   const loadData = async () => {
-    const list = await api.getCategories('store-dango-001');
+    const list = await api.getCategories(initialStore.id);
     setCategories(list);
   };
 
