@@ -12,6 +12,7 @@ import { OverviewSideFeed } from '../../components/seller/overview/OverviewSideF
 import { QuickVerifyModal } from '../../components/seller/overview/QuickVerifyModal';
 import { SellerOrderVerificationModal } from '../../components/seller/orders/SellerOrderVerificationModal';
 import { formatIDR } from '../../lib/utils';
+import { initialStore } from '../../lib/api/keys';
 import confetti from 'canvas-confetti';
 
 export const SellerOverviewPage: React.FC = () => {
@@ -41,7 +42,7 @@ export const SellerOverviewPage: React.FC = () => {
     const [m, ords, prods] = await Promise.all([
       api.getSalesReport(),
       api.getOrders(),
-      api.getProducts('store-dango-001'),
+      api.getProducts(initialStore.id),
     ]);
     setMetrics(m);
     setRecentOrders(ords);

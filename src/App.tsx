@@ -39,6 +39,7 @@ const SellerStoreSettingsPage = lazy(() =>
 );
 
 import { CatalogPage } from './pages/CatalogPage';
+const DangumiLandingPage = lazy(() => import('./pages/DangumiLandingPage').then((m) => ({ default: m.DangumiLandingPage })));
 
 export const App: React.FC = () => {
   return (
@@ -47,7 +48,8 @@ export const App: React.FC = () => {
         <Routes>
           {/* Public catalog & ordering */}
           <Route path="/" element={<CatalogPage />} />
-          <Route path="/store/:storeSlug" element={<CatalogPage />} />
+        <Route path="/dangumi" element={<DangumiLandingPage />} />
+        <Route path="/store/:storeSlug" element={<CatalogPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/order/payment/:token" element={<PaymentInstructionsPage />} />
           <Route path="/order/track/:token" element={<OrderTrackingPage />} />
